@@ -1,6 +1,6 @@
 # Domain model
 
-How the ray tracer sees the client's problem, at the end of week 1 (m1).
+How the ray tracer sees the client's problem, at milestone m2: the client asked for triangles and JPEG files, which came in as a new `Shape` and a new `ImageSaver`.
 
 The camera sends one ray through each pixel of the image. The scene finds the nearest surface the ray hits. That surface's material, lit by the scene's light, gives the pixel its colour. A saver writes the image to a file.
 
@@ -12,6 +12,7 @@ classDiagram
         x, y, z
         +, -, t * v
         dot(other)
+        cross(other)
         length()
         normalised()
     }
@@ -45,6 +46,10 @@ classDiagram
     }
     class Plane {
         point: Vector
+        normal: Vector
+    }
+    class Triangle {
+        a, b, c: Vector
         normal: Vector
     }
 
@@ -86,6 +91,7 @@ classDiagram
         save(image, path)
     }
     class PngSaver
+    class JpegSaver
 
     Camera "1" --> "*" Ray : sends one per pixel
     Camera ..> Scene : traces rays in
@@ -94,15 +100,18 @@ classDiagram
     Scene "1" *-- "*" Shape : holds
     Shape <|.. Sphere
     Shape <|.. Plane
+    Shape <|.. Triangle
     Shape ..> HitInfo : gives the nearest
     Sphere "*" o-- "1" Material : has a
     Plane "*" o-- "1" Material : has a
+    Triangle "*" o-- "1" Material : has a
     HitInfo --> Material : of the surface hit
     Material <|.. FlatShader
     Material <|.. LambertShader
     Material ..> Colour : gives
     Image "1" *-- "*" Colour : one per pixel
     ImageSaver <|.. PngSaver
+    ImageSaver <|.. JpegSaver
     ImageSaver ..> Image : saves
 ```
 
@@ -113,6 +122,7 @@ classDiagram
 | Ray | A half line from an origin, in a direction: the point at t is `origin + t * direction` |
 | Hit | Where a ray meets a surface: `t`, the point, the unit normal there, and the surface's material |
 | Normal | The unit vector perpendicular to the surface at the hit point, pointing outwards |
+| Triangle | Three corners a, b, c and a material; its normal is (b - a) x (c - a), facing the viewer who sees the corners go clockwise |
 | Material | How a surface turns light into a colour (flat, or Lambert's law) |
 | Screen | A rectangle 1 in front of the camera, `screenWidth` wide, cut into the image's pixels |
 | Coordinates | x to the right, y up, z forward; pixels counted from the top left corner |
