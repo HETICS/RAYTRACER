@@ -35,6 +35,7 @@ add_library(raytracer_core
   src/light/light.cpp
   src/geometry/sphere.cpp
   src/geometry/plane.cpp
+  src/geometry/triangle.cpp
   src/scene/scene.cpp
   src/geometry/ray.cpp
 )
@@ -68,6 +69,7 @@ add_executable(raytracer_tests
   tests/render/trace_test.cpp
   tests/geometry/sphere_test.cpp
   tests/geometry/plane_test.cpp
+  tests/geometry/triangle_test.cpp
   tests/scene/scene_test.cpp
   tests/colour/colour_test.cpp
   tests/geometry/ray_test.cpp
