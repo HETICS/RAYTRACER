@@ -22,6 +22,17 @@ FetchContent_MakeAvailable(lodepng)
 add_library(lodepng STATIC ${lodepng_SOURCE_DIR}/lodepng.cpp)
 target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
 
+# stb has no releases and no CMake project either: header-only, so we pin a commit and only add its folder.
+# SYSTEM keeps its code out of our warnings.
+FetchContent_Declare(
+  stb
+  GIT_REPOSITORY https://github.com/nothings/stb.git
+  GIT_TAG 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+)
+FetchContent_MakeAvailable(stb)
+add_library(stb INTERFACE)
+target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
+
 # Code shared by the program and the tests, so tests exercise the real code.
 add_library(raytracer_core
   src/math/vector.cpp
@@ -30,6 +41,7 @@ add_library(raytracer_core
   src/render/trace.cpp
   src/image/image.cpp
   src/io/png_saver.cpp
+  src/io/jpeg_saver.cpp
   src/material/flat_shader.cpp
   src/material/lambert_shader.cpp
   src/light/light.cpp
@@ -40,7 +52,7 @@ add_library(raytracer_core
   src/geometry/ray.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE lodepng)
+target_link_libraries(raytracer_core PRIVATE lodepng stb)
 target_compile_options(raytracer_core PUBLIC
   $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
   $<$<CXX_COMPILER_ID:MSVC>:/W4>
@@ -63,6 +75,7 @@ add_executable(raytracer_tests
   tests/math/vector_test.cpp
   tests/image/image_test.cpp
   tests/io/png_saver_test.cpp
+  tests/io/jpeg_saver_test.cpp
   tests/material/flat_shader_test.cpp
   tests/material/lambert_shader_test.cpp
   tests/light/light_test.cpp
@@ -76,7 +89,7 @@ add_executable(raytracer_tests
   tests/render/camera_test.cpp
 )
 target_include_directories(raytracer_tests PRIVATE tests)
-target_link_libraries(raytracer_tests PRIVATE raytracer_core lodepng Catch2::Catch2WithMain)
+target_link_libraries(raytracer_tests PRIVATE raytracer_core lodepng stb Catch2::Catch2WithMain)
 
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
